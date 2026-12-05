@@ -1,0 +1,1 @@
+{"trace":false,"streamFold":false,"maxInjectChars":1200,"rules":[{"enabled":true,"id":"cn-answer-style","event":"system-prompt/assemble","action":"append","priority":50,"value":"请用简体中文回答，先给结论，再列出步骤。","once":false,"oncePerSession":false,"cooldownMs":0,"maxPerSession":0,"when":{"text":"[\\s\\S]+"}}]}

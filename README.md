@@ -57,6 +57,10 @@ npm install github:846652073ab-eng/agent-event-hooks#v0.5.2
 
 ## 1. 这是什么
 
+### Windows 桌面版
+
+已构建的界面程序位于 [`desktop/AgentEventHooks.Desktop/bin/Release/AgentEventHooks.Desktop.exe`](desktop/AgentEventHooks.Desktop/bin/Release/AgentEventHooks.Desktop.exe)。跨电脑使用时复制完整项目文件夹，在目标 Windows 电脑准备 .NET Framework 4.8 和 Node.js 20+，打开 **Codex 接入**页选择项目目录并点 **一键接入**。安装与首次运行步骤见 [`desktop/AgentEventHooks.Desktop/README.md`](desktop/AgentEventHooks.Desktop/README.md)；Codex 的项目 Hook 仍需由当地 Codex 审阅。
+
 - **一个注册表**：`ctx.provide("hooks", registry)`，任何插件都能 `hooks.register({ event, handler })` 挂自己的逻辑。
 - **一条规则链**：`config.rules[]` 按 `priority` 排序；每条规则声明 `event + when + action`。
 - **两个工具**：`hooks_list`（看链）与 `hooks_check`（干跑匹配，不执行动作）。

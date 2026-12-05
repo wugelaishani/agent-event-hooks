@@ -24,7 +24,7 @@
     "test"
   ],
   "scripts": {
-    "test": "node test/contract.mjs && node test/deferred.test.mjs && node test/e2e-induce.mjs",
+    "test": "node test/contract.mjs && node test/deferred.test.mjs && node test/e2e-induce.mjs && node test/codex-audit.test.mjs",
     "test:probes": "node test/probes/ab-eval.mjs"
   },
   "keywords": [

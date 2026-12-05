@@ -1,5 +1,7 @@
 node_modules/
 *.log
+desktop/codex-audit-test-*.jsonl
+.codex/codex-events.jsonl
 *.bak-*
 _quarantine/
 .DS_Store
