@@ -52,9 +52,9 @@
     "lifecycle"
   ],
   "author": "Jiaxing University",
-  "homepage": "https://846652073ab-eng.github.io/agent-event-hooks/",
+  "homepage": "https://wugelaishani.github.io/agent-event-hooks/",
   "bugs": {
-    "url": "https://github.com/846652073ab-eng/agent-event-hooks/issues"
+    "url": "https://github.com/wugelaishani/agent-event-hooks/issues"
   },
   "publishConfig": {
     "access": "public"
@@ -65,6 +65,6 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/846652073ab-eng/agent-event-hooks.git"
+    "url": "https://github.com/wugelaishani/agent-event-hooks.git"
   }
 }

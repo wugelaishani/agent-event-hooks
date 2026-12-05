@@ -13,4 +13,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://846652073ab-eng.github.io/agent-event-hooks/sitemap.xml
+Sitemap: https://wugelaishani.github.io/agent-event-hooks/sitemap.xml

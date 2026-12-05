@@ -14,8 +14,8 @@ authors:
 version: 0.5.0
 date-released: "2026-12-02"
 license: MIT
-repository-code: "https://github.com/846652073ab-eng/agent-event-hooks"
-url: "https://846652073ab-eng.github.io/agent-event-hooks/"
+repository-code: "https://github.com/wugelaishani/agent-event-hooks"
+url: "https://wugelaishani.github.io/agent-event-hooks/"
 keywords:
   - agent hooks
   - llm middleware

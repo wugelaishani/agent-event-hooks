@@ -23,7 +23,7 @@ if (!token) {
   console.error("missing GITHUB_TOKEN (.env.local or env)");
   process.exit(1);
 }
-const owner = process.env.GITHUB_OWNER || "846652073ab-eng";
+const owner = process.env.GITHUB_OWNER || "wugelaishani";
 const repo = process.env.GITHUB_REPO || "agent-event-hooks";
 const auth = "Basic " + Buffer.from(owner + ":" + token).toString("base64");
 

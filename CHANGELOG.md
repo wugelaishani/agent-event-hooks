@@ -20,6 +20,7 @@ Windows 桌面版与 Codex 接入落地：把规则链从命令行配置搬到 W
 - `docs/index.html` 的 JSON-LD `softwareVersion` 0.5.0 → 0.6.0。
 - 新增 `.gitattributes`：仓库与工作区统一 LF，`*.cmd` / `*.bat` / `*.ps1` 保持 CRLF，二进制扩展名标 `binary`；配合仓库级 `core.autocrlf=false`，消掉每次 `git add` 的 LF/CRLF 警告。
 - 仓库补齐 git 元数据：本地 `master` 追踪 `origin/master`，历史由浅克隆的 1 条补到 14 条，补回 `v0.5.0` / `v0.5.1` 两个 tag。
+- **发布身份迁移**：仓库归属由 `846652073ab-eng` 改为 **`wugelaishani/agent-event-hooks`**（原账号不再持有推送凭据，只保留公开只读）。`package.json` 的 `repository` / `bugs` / `homepage`、README 与 llms 的安装命令、`docs/index.html` 的 JSON-LD 与链接、`docs/sitemap.xml`、`docs/robots.txt`、`CITATION.cff`、`tools/release.mjs` 的默认 owner 全部同步；`v0.5.0`–`v0.5.2` 的提交历史与 tag 原样带到新仓库。
 
 ### Fixed
 
