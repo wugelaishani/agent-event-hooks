@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.6.0
+
+Windows 桌面版与 Codex 接入落地：把规则链从命令行配置搬到 WinForms 界面，并给 Codex 项目装一个只记元数据的事件采集器。引擎行为不变，只补了 `hooks_check` 干跑的参数采样（见 Fixed）。
+
+### Added
+
+- `desktop/`：Windows Forms 界面（`MainForm.cs` / `Models.cs` / `NodeBridge.cs`），可编辑本地规则、预览规则链、查看 Codex 项目事件元数据；`build.cmd` 直接调 `csc.exe`，不需要 NuGet 或 SDK；已构建的 `bin\Release\AgentEventHooks.Desktop.exe` 随仓库分发。
+- `desktop/bridge.mjs`：桌面程序与 Node 引擎之间的桥，负责 `hooks_list` / `hooks_check` 与一键接入请求。
+- `.codex/`：Codex 项目侧采集器 `codex-audit.mjs` 与安装器 `install-codex-hooks.mjs`。安装器把 6 个事件（SessionStart / UserPromptSubmit / PreToolUse / PostToolUse / Stop / SessionEnd）合并进 `hooks.json`：保留原有条目、重复安装不产生重复项、遇同名异源 `codex-audit.mjs` 即停手、`hooks.json` 解析失败时先停手再改配置。
+- `test/codex-audit.test.mjs`（212 行，5 项断言）：事件映射与零内容记录、重复安装幂等、子目录启动能找到采集器、旧相对路径命令只迁移一次、bridge 的 installCodex 往返。
+- `out/AgentEventHooks-Portable-v0.6.0/`：便携包，EXE + 引擎三件套 + 启动脚本 + 使用说明，整文件夹拷到别的机器即可运行。
+
+### Changed
+
+- `npm test` 增加 `test/codex-audit.test.mjs`（3 个测试文件 → 4 个）。
+- `.gitignore` 增加 `desktop/codex-audit-test-*.jsonl` 与 `.codex/codex-events.jsonl`：采集器产物不入库。
+- 安装命令版本尾巴 `#v0.5.2` → `#v0.6.0`：`README.md`、`llms.txt`、`llms-full.txt` 共 10 处。
+- `docs/index.html` 的 JSON-LD `softwareVersion` 0.5.0 → 0.6.0。
+- 新增 `.gitattributes`：仓库与工作区统一 LF，`*.cmd` / `*.bat` / `*.ps1` 保持 CRLF，二进制扩展名标 `binary`；配合仓库级 `core.autocrlf=false`，消掉每次 `git add` 的 LF/CRLF 警告。
+- 仓库补齐 git 元数据：本地 `master` 追踪 `origin/master`，历史由浅克隆的 1 条补到 14 条，补回 `v0.5.0` / `v0.5.1` 两个 tag。
+
+### Fixed
+
+- `hooks_check` 的 probe 把 `arguments` 写死成 `{}`：`tools/*` 的 `when.text` 读的是「工具名 + JSON(arguments)」，于是 README §4 示例①（`tool: "^shell$"` + `text: "rm -rf"`）在干跑里恒判不匹配 —— 桌面「干跑」页面对最典型的那条规则说谎。现在接受可选 `arguments`（schema 补 `arguments: object`），`desktop/bridge.mjs` 透传，`test/contract.mjs` 加两条断言锁死「不带参数不匹配 / 带参数匹配 `deny`」。
+
+### Notes
+
+- 引擎 API 与行为零变更；`at` / `induce` / `guard` 三原语不动。
+- 桌面程序不安装 Node、.NET、SDK、NuGet 或任何 npm 包；目标机需要 .NET Framework 4.8 与 Node.js 20+（Node 在 `PATH` 中，或在设置页指定 `node.exe`）。
+- 采集器只写事件名、工具名与时间戳，不写提示正文、工具参数、工具结果，也不改写 Codex 行为；日志落在目标项目 `.codex\codex-events.jsonl`。
+- 仓库内保留已构建的 EXE（50,688 B）：README 与便携包都指向该路径。要改成只留源码，在 `.gitignore` 加 `desktop/**/bin/` 即可。
+- npm 同名包仍不属于本项目，安装只用 `github:` 形式。
+
 ## 0.5.2
 
 ### Changed

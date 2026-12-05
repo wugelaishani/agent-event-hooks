@@ -781,6 +781,10 @@ export function apply(ctx, config) {
           text: { type: "string", description: "Sample text for text matchers." },
           tool: { type: "string", description: "Tool name for tool matchers." },
           event: { type: "string", description: "Restrict to one event name." },
+          arguments: {
+            type: "object",
+            description: "Sample tool arguments for tools/* matchers. tools/* text matching reads tool name + JSON(arguments), so a when.text condition on a tool rule stays unmatched unless the arguments that carry it are supplied here.",
+          },
         },
         additionalProperties: false,
       },
@@ -790,7 +794,7 @@ export function apply(ctx, config) {
         const only = typeof args?.event === "string" && EVENTS.includes(args.event) ? args.event : null
         const probe = {
           name: typeof args?.tool === "string" ? args.tool : "",
-          arguments: {},
+          arguments: args && args.arguments && typeof args.arguments === "object" ? args.arguments : {},
           messages: [{ role: "user", content: typeof args?.text === "string" ? args.text : "" }],
           sections: [{ type: "custom", text: typeof args?.text === "string" ? args.text : "" }],
         }

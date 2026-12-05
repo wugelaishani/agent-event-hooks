@@ -82,6 +82,7 @@ async function handle(request) {
       text: String(request.text || ""),
       tool: String(request.tool || ""),
       event: String(request.event || ""),
+      arguments: request.arguments && typeof request.arguments === "object" ? request.arguments : {},
     });
     return { ...base, check: result };
   }

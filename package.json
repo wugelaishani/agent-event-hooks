@@ -1,6 +1,6 @@
 {
   "name": "agent-event-hooks",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "type": "module",
   "description": "Hook layer for AI agent runtimes: 7 lifecycle events, onion middleware, YAML rules, delayed triggers, pre-execute tool-call interception, and a refusal-folding stream filter. Zero dependencies.",
   "main": "index.js",

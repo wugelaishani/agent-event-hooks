@@ -54,6 +54,16 @@ export async function runContractTest({ log = '' } = {}) {
   // 5) 工具注册必须带 output
   assert.equal(registered.length, 2)
   assert.ok(registered.every(t => t.output && t.output.schema && typeof t.output.render === 'function'))
+
+  // 6) hooks_check 必须能吃 arguments。tools/* 的 when.text 读的是「工具名 + JSON(arguments)」，
+  //    probe 里 arguments 写死成 {} 时，README 规则示例①（^shell$ + rm -rf）干跑恒判不匹配——干跑会说谎。
+  const check = registered.find(t => t.name === 'hooks_check')
+  const withoutArgs = await check.execute({ tool: 'bash', event: 'tools/pre-execute' })
+  assert.equal(withoutArgs.matched, 0, 'a when.text tool rule must stay unmatched without sample arguments')
+  const withArgs = await check.execute({ tool: 'bash', event: 'tools/pre-execute', arguments: { command: 'rm -rf /' } })
+  assert.equal(withArgs.matched, 1, 'hooks_check ignored the sample arguments')
+  assert.equal(withArgs.hits[0].id, 'deny')
+
   return registered.map(t => t.name)
 }
 
