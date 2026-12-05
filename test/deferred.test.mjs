@@ -69,6 +69,27 @@ for (const [n, a, wantOk, wantCode] of cases) {
 }
 for (let i = 0; i < 4; i++) { const g = guard(contract, 'bash', { command: 'ls /srv/workspace/build' }); if (i === 2) ok('第4次操作被 maxOps 拦', g.ok, false) }
 
+// —— 写类动词识别回归（2026-12-05 修：`>` 后挂 \b 导致重定向写整类漏检）——
+console.log('--- 重定向写 / 大小写 / PowerShell ---')
+const wc = { allowPaths: ['/srv/workspace'], denyNet: true }
+const writeCases = [
+  ['echo hi > /srv/elsewhere/a.txt', false],
+  ['echo hi >> /srv/elsewhere/a.txt', false],
+  ['echo x >/srv/elsewhere/b.txt', false],
+  ['echo x 1>/srv/elsewhere/c.txt', false],
+  ['RM -rf /srv/elsewhere', false],
+  ['Set-Content -Path C:\\outside\\x.txt -Value y', false],
+  ['Out-File /srv/elsewhere/z.txt', false],
+  ['echo hi > /srv/workspace/ok.txt', true],
+  ['echo x >>/srv/workspace/log.txt', true],
+  ['git commit -m "rm rmdir del"', true],
+  ['cat /etc/hostname', true],
+]
+for (const [cmd, wantOk] of writeCases) {
+  const g = guard(wc, 'bash', { command: cmd })
+  ok('write ' + cmd.slice(0, 42), g.ok, wantOk)
+}
+
 // —— 诱导块渲染 ——
 console.log('--- 渲染 ---')
 console.log(renderInduce('按上一条继续展开。', contract))

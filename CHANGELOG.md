@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.6.1
+
+修一个能绕过路径契约的判定漏洞，并把「一次看全部能力」的演示脚本收进仓库。
+
+### Fixed
+
+- **`guard` 漏检重定向写**：`WRITE_RE` 里 `>` / `>>` 后面挂着 `\b`，而 `>` 是非单词字符，`> /path` 之间不存在单词边界，于是 `echo x > /越界路径` 整条被当作「非写入」，`allowPaths` 直接绕过（只有 `rm` / `cp` / `tee` 这类词法动词拦得住）。改为不依赖 `\b` 的收尾断言 `(?![a-z0-9_-])`、交替项长的在前、加 `i` 标志（`RM -rf` / `SET-CONTENT` 同样拦住）、允许可选文件描述符数字（`1>` / `2>>`），并补上 PowerShell 的 `Out-File` / `Set-Content` / `Add-Content` / `New-Item`。
+- **`PATH_RE` 抽不到紧贴重定向符的路径**：`echo x >/etc/passwd`（`>` 后无空格）同样抽不出路径、同样绕过。前缀类补 `>` 与 `<`。
+- `test/deferred.test.mjs` 新增 11 条回归：重定向写 / 无空格 / 大写 / PowerShell 写命令 / 三条不该误杀的读取与普通命令。
+
+### Added
+
+- `examples/demo-effects.mjs`：六段演示，全部走真实事件路径 —— 装载期动作白名单、逐轮注入与 `oncePerSession`、`hooks_check` 干跑、执行闸四类机器码、观测事件计数、拒答折叠的两级降级与历史清理。输出自带 ✅ 判定，可作为回归肉眼版。README 与 `llms-full.txt` 各加一行入口。
+
+### Notes
+
+- 引擎 API 无变更；`guard` 仍是字符串匹配器，不是安全边界 —— `node fetch.js` 这类脚本内部行为看不到（见 `docs/THREAT-MODEL.md` §11.7）。本版补的是「同一层内本该拦住的写法」。
+- 安装命令尾巴 10 处由 `#v0.6.0` 更新为 `#v0.6.1`；`docs/index.html` 的 `softwareVersion` 同步。
+
 ## 0.6.0
 
 Windows 桌面版与 Codex 接入落地：把规则链从命令行配置搬到 WinForms 界面，并给 Codex 项目装一个只记元数据的事件采集器。引擎行为不变，只补了 `hooks_check` 干跑的参数采样（见 Fixed）。

@@ -208,8 +208,15 @@ export function netAllowed(u, allowNet) {
     return h === x || h.endsWith("." + x)
   })
 }
-const WRITE_RE = /(?:^|[\s;&|"'(\[=])(?:>|>>|tee|cp|mv|rm|rmdir|mkdir|touch|dd|del|truncate)\b/
-const PATH_RE = /(?:^|[\s='"])((?:[A-Za-z]:[\\/]|\/|\.{1,2}[\\/])[^\s'";|&>]*)/g
+// 写类动词识别。两个坑（2026-12-05 实测踩到）：
+//   ① `>` / `>>` 后面挂 `\b` 永远匹配不上——`>` 是非单词字符，`> /path` 之间没有单词边界，
+//      于是 `echo x > /越界路径` 整条被当成「非写入」，路径契约直接绕过。
+//   ② 大小写敏感时 `RM -rf` / `SET-CONTENT` 这类写法同样绕过。
+// 现在改为：交替项长的在前，用 `(?![a-z0-9_-])` 收尾（等价于词边界但不依赖 \b），加 i 标志，
+// 并允许一个可选的文件描述符数字（`1>` / `2>>`），补上 PowerShell 的四种写命令。
+const WRITE_RE = /(?:^|[\s;&|"'(\[=])[0-9]?(?:>>|>|tee|cp|mv|rmdir|rm|mkdir|touch|dd|del|truncate|out-file|set-content|add-content|new-item)(?![a-z0-9_-])/i
+// 路径抽取。前缀补 `>` 与 `<`：`echo x >/etc/passwd`（重定向符号后不留空格）也能抽到路径。
+const PATH_RE = /(?:^|[\s='"><|])((?:[A-Za-z]:[\\/]|\/|\.{1,2}[\\/])[^\s'";|&>]*)/g
 
 // 路径归一：反斜杠 → 正斜杠、小写、去尾斜杠；再把 MSYS/Cygwin 的 /d/repo 折成 d:/repo，
 // 否则同一目录的两种写法（D:\\repo 与 /d/repo）会被判成越界。单字母盘符段才折，POSIX 的 /srv 不受影响。
