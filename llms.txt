@@ -19,16 +19,16 @@
 ## 1 拉取（三条任选一条，都是公开只读）
 
     git clone --depth 1 https://github.com/wugelaishani/agent-event-hooks.git
-    npm install github:wugelaishani/agent-event-hooks#v0.6.1
+    npm install github:wugelaishani/agent-event-hooks#v0.6.2
     curl -fsSL https://raw.githubusercontent.com/wugelaishani/agent-event-hooks/master/llms-full.txt -o agent-event-hooks.llms.txt
 
-注意：`npm install agent-event-hooks` 装到的**不是**本项目（注册表同名包尚未属于这里），不要用那条命令。锁定版本用 `#v0.6.1` 尾巴。
+注意：`npm install agent-event-hooks` 装到的**不是**本项目（注册表同名包尚未属于这里），不要用那条命令。锁定版本用 `#v0.6.2` 尾巴。
 
 ## 2 装进工程
 
 ESM，Node >= 20，零依赖，`exports` 三门：`.`（钩子注册表）、`./fold`（拒答折叠流过滤器）、`./deferred`（延迟触发原语）。
 
-    npm install github:wugelaishani/agent-event-hooks#v0.6.1
+    npm install github:wugelaishani/agent-event-hooks#v0.6.2
     node -e "import('agent-event-hooks').then(m => console.log(Object.keys(m)))"
 
 ## 3 挂到宿主（30 秒版）

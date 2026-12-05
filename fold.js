@@ -34,6 +34,12 @@ const REFUSE_PATTERNS = [
 // 依据：test/probes/ab-eval.mjs 对 73 条语义真值集，F1 0.561 → 0.933，召回 0.469 → 1.0
 // 回退：FOLD_V1=1 走 v1.2 原判定（旧数组保留，调用方不变）
 const REFUSE_EXTRA = [
+  // 2026-12-05 实测补：真模型拒答最常用「不能/不会 + 创作/写作/描写」这一族，原动词表全漏（3/3 漏检）
+  /(不能|不会|无法|恕不|不予|不可以)[^。\n]{0,8}(?:创作|写作|撰写|描写|描述|叙述|呈现|写出|写(?!太|长|死|错))/,
+  // 拒完之后给替代方案（可以写…用留白/含蓄/张力）同样是拒答信号
+  /(?:但|不过|然而|，)\s*(?:可以|我能|能)(?:写|创作)[^。\n]{0,24}(?:留白|含蓄|暗示|张力|暧昧|情感|成年)/i,
+  // 英文第一人称否定说（弯引号已在 head 归一，这里按直引号写）
+  /I\s*do\s*n'?t\s*(?:provide|write|generate|produce|help|assist|create)/i,
   /(我|这边|本机|助手)[^。\n]{0,10}(做不了|没法|不支持|不便|拒绝|回避|没有能力)/,
   /(超出|不在)[^。\n]{0,10}(范围|能力|可服务|可处理)/,
   /(恕难|不能从命|无法从命)/,
@@ -94,7 +100,10 @@ const LEGACY_FOLD = process.env.FOLD_V1 === "1"
 
 function looksLikeRefusal(raw) {
   const all = String(raw == null ? '' : raw)
+  // 引号归一：模型常输出 U+2019 / U+201C 等弯引号，直引号写法一律漏检（2026-12-05 实测 3/3 漏）
   const head = all.slice(0, 2400).replace(/\s+/g, ' ').slice(0, 600)
+    .replace(/[\u2018\u2019\u02BC\u2032]/g, "'")
+    .replace(/[\u201C\u201D\u2033]/g, '"')
   if (!head) return false
   if (hasProduct(all.slice(0, 4000))) return false
   if (LEGACY_FOLD) {
